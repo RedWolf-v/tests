@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Your Dad's Name</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                font-family: 'Comic Neue', 'Inter', sans-serif;
+                margin: 0;
+                min-height: 100vh;
+                overflow: hidden;
+                text-align: center;
+                background: linear-gradient(135deg, #ff9ec7 0%, #fff36b 50%, #7ee8fa 100%);
+                color: #111;
+            }
+
+            body.sad-bg {
+                background: url("image.png") center / cover no-repeat fixed;
+            }
+
+            body.sad-state .hide-on-sad { display: none; }
+
+            h1 {
+                font-size: 2.4rem;
+                font-weight: 700;
+                margin: 28px 16px 8px;
+                text-shadow: 3px 3px 0 #fff, 6px 6px 0 #00000022;
+                animation: wiggle 1.6s ease-in-out infinite;
+            }
+
+            @keyframes wiggle {
+                0%, 100% { transform: rotate(-1.5deg); }
+                50%      { transform: rotate(1.5deg); }
+            }
+
+            .card {
+                background: #fffbe6;
+                border: 3px solid #000;
+                border-radius: 18px;
+                box-shadow: 6px 6px 0 #000;
+                padding: 20px 24px;
+                max-width: 460px;
+                margin: 16px auto;
+            }
+
+            form {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                text-align: left;
+            }
+
+            form label {
+                font-weight: 700;
+                font-size: 1rem;
+            }
+
+            form input[type="text"] {
+                border: 3px solid #000;
+                border-radius: 12px;
+                padding: 8px 12px;
+                font-size: 1.1rem;
+                font-family: inherit;
+                outline: none;
+                transition: transform 0.15s ease, box-shadow 0.15s ease;
+            }
+
+            form input[type="text"]:focus {
+                transform: translate(-2px, -2px);
+                box-shadow: 3px 3px 0 #000;
+            }
+
+            button {
+                font-family: inherit;
+                font-weight: 700;
+                font-size: 1.2rem;
+                color: #000;
+                background: #ffeb3b;
+                border: 3px solid #000;
+                border-radius: 14px;
+                padding: 10px 18px;
+                cursor: pointer;
+                box-shadow: 4px 4px 0 #000;
+                transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
+            }
+
+            button:hover {
+                transform: translate(-2px, -2px);
+                box-shadow: 6px 6px 0 #000;
+            }
+
+            button:active {
+                transform: translate(2px, 2px);
+                box-shadow: 1px 1px 0 #000;
+            }
+
+            button:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+            }
+
+            #yesButton {
+                position: relative;
+                background: linear-gradient(135deg, #ff5252, #ff1744);
+                color: #fff;
+                border: 3px solid #000;
+                border-radius: 14px;
+                padding: 12px 22px;
+                font-size: 1.4rem;
+                box-shadow: 5px 5px 0 #000;
+                z-index: 50;
+                animation: yesJitter 0.15s infinite;
+                transition: top 0.3s ease, left 0.3s ease, transform 0.12s ease, box-shadow 0.12s ease;
+            }
+
+            #yesButton:hover {
+                transform: rotate(-4deg) translate(-2px, -2px);
+                box-shadow: 7px 7px 0 #000;
+            }
+
+            #yesButton.teleported {
+                animation: yesShake 0.4s ease;
+            }
+
+            @keyframes yesJitter {
+                0%, 100% { transform: rotate(-0.6deg); }
+                50%      { transform: rotate(0.6deg); }
+            }
+
+            @keyframes yesShake {
+                0%   { transform: translate(0, 0) rotate(0); }
+                20%  { transform: translate(-10px, 6px) rotate(-6deg); }
+                40%  { transform: translate(9px, -7px) rotate(7deg); }
+                60%  { transform: translate(-7px, 5px) rotate(-4deg); }
+                80%  { transform: translate(6px, -4px) rotate(3deg); }
+                100% { transform: translate(0, 0) rotate(0); }
+            }
+
+            #noButton {
+                background: #6a1b9a;
+                color: #fff;
+                border: 3px solid #000;
+                box-shadow: 5px 5px 0 #000;
+                border-radius: 14px;
+                padding: 12px 22px;
+                font-size: 1.4rem;
+                z-index: 60;
+                transition: transform 1s ease, background 0.4s ease, color 0.4s ease, font-size 1s ease, padding 1s ease, border-width 1s ease, border-radius 1s ease, box-shadow 1s ease, filter 1s ease;
+            }
+
+            #noButton:hover {
+                transform: translate(-2px, -2px);
+                box-shadow: 7px 7px 0 #000;
+            }
+
+            #prompt {
+                font-size: 1.6rem;
+                font-weight: 700;
+                margin: 18px 0 14px;
+                min-height: 2.4rem;
+            }
+
+            #prompt.bounce {
+                animation: bounceIn 0.4s ease;
+            }
+
+            @keyframes bounceIn {
+                0%   { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+                60%  { transform: scale(1.15) rotate(3deg); opacity: 1; }
+                100% { transform: scale(1) rotate(0); }
+            }
+
+            #message {
+                font-size: 1.4rem;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+
+            body.sad-state #message {
+                background: rgba(0, 0, 0, 0.6);
+                color: #fff;
+                padding: 28px 36px;
+                border-radius: 20px;
+                border: 4px solid #000;
+                box-shadow: 8px 8px 0 #000;
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                text-shadow: 3px 3px 0 #000;
+                max-width: 90vw;
+            }
+
+            #choices {
+                margin-top: 20px;
+            }
+
+            #choices p {
+                font-size: 1.2rem;
+                font-weight: 700;
+            }
+
+            .button-row {
+                display: flex;
+                gap: 12px;
+                justify-content: center;
+                margin-top: 10px;
+            }
+
+            #noButton.giant {
+                background: radial-gradient(circle at center, #b71c1c 0%, #4a0000 100%);
+                color: #fff;
+                border: 8px solid #000;
+                border-radius: 0;
+                box-shadow: none;
+                text-shadow: 4px 4px 0 #000, 8px 8px 0 #00000066;
+                transform: rotate(-2deg);
+                animation: giantDrop 0.6s ease, giantPulse 1.5s ease-in-out 0.6s infinite;
+                filter: drop-shadow(0 0 30px #ff000088);
+                z-index:100;
+            }
+
+            @keyframes giantDrop {
+                0%   { transform: scale(0.3) rotate(15deg); opacity: 0; }
+                60%  { transform: scale(1.05) rotate(-4deg); opacity: 1; }
+                100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+            }
+
+            @keyframes giantPulse {
+                0%, 100% { filter: drop-shadow(0 0 30px #ff000088) scale(1); }
+                50%      { filter: drop-shadow(0 0 50px #ff0000cc) scale(1.03); }
+            }
+
+            @keyframes bodyShake {
+                0%, 100% { transform: translate(0, 0); }
+                20% { transform: translate(-8px, 6px); }
+                40% { transform: translate(7px, -5px); }
+                60% { transform: translate(-6px, -4px); }
+                80% { transform: translate(5px, 7px); }
+            }
+
+            body.shake { animation: bodyShake 0.5s ease; }
+
+            @keyframes earthquake {
+                0%, 100% { transform: translate(0, 0); }
+                10% { transform: translate(-12px, 8px) rotate(-0.5deg); }
+                20% { transform: translate(11px, -9px) rotate(0.4deg); }
+                30% { transform: translate(-10px, 7px) rotate(-0.6deg); }
+                40% { transform: translate(9px, -8px) rotate(0.5deg); }
+                50% { transform: translate(-8px, 6px) rotate(-0.3deg); }
+                60% { transform: translate(7px, -5px) rotate(0.4deg); }
+                70% { transform: translate(-6px, 4px) rotate(-0.2deg); }
+                80% { transform: translate(5px, -3px) rotate(0.3deg); }
+                90% { transform: translate(-3px, 2px) rotate(-0.1deg); }
+            }
+
+            body.earthquake {
+                animation: earthquake 1s ease-in-out;
+            }
+
+            body.blackout {
+                background: #000 !important;
+            }
+
+            body.blackout #message,
+            body.blackout .hide-on-sad,
+            body.blackout #noButton {
+                display: none;
+            }
+
+            #new-dad-header {
+                display: none;
+                position: fixed;
+                inset: 0;
+                margin: auto;
+                height: fit-content;
+                text-align: center;
+                color: #ffeb3b;
+                font-family: 'Comic Neue', 'Inter', sans-serif;
+                font-size: 4rem;
+                font-weight: 700;
+                text-shadow: 4px 4px 0 #000, 0 0 20px #ff0000aa;
+                z-index: 70;
+                padding: 0 20px;
+                line-height: 1.2;
+            }
+
+            body.blackout #new-dad-header {
+                display: block;
+                animation: headerDrop 0.6s ease;
+            }
+
+            @keyframes headerDrop {
+                0%   { transform: scale(0.3); opacity: 0; }
+                60%  { transform: scale(1.1); opacity: 1; }
+                100% { transform: scale(1); opacity: 1; }
+            }
+
+            #countdown {
+                display: none;
+                position: fixed;
+                inset: 0;
+                margin: auto;
+                height: fit-content;
+                width: fit-content;
+                color: #fff;
+                font-family: 'Comic Neue', 'Inter', sans-serif;
+                font-size: 12rem;
+                font-weight: 700;
+                text-align: center;
+                z-index: 70;
+                text-shadow: 6px 6px 0 #000, 0 0 30px #ff0000cc;
+                line-height: 1;
+            }
+
+            body.blackout #countdown {
+                display: block;
+            }
+
+            #countdown.pulse {
+                animation: countPulse 0.5s ease;
+            }
+
+            @keyframes countPulse {
+                0%   { transform: scale(0.4); opacity: 0; }
+                50%  { transform: scale(1.2); opacity: 1; }
+                100% { transform: scale(1); opacity: 1; }
+            }
+
+            body.whiteout {
+                background: #fff !important;
+            }
+
+            body.whiteout #message,
+            body.whiteout #new-dad-header,
+            body.whiteout #countdown,
+            body.whiteout #noButton,
+            body.whiteout .hide-on-sad {
+                display: none;
+            }
+
+            .flying-name {
+                position: fixed;
+                top: 0;
+                left: 0;
+                font-family: 'Comic Neue', 'Inter', sans-serif;
+                font-weight: 700;
+                padding: 8px 18px;
+                border: 3px solid #000;
+                border-radius: 12px;
+                box-shadow: 3px 3px 0 #000;
+                background: #ffeb3b;
+                color: #000;
+                cursor: pointer;
+                user-select: none;
+                z-index: 80;
+                white-space: nowrap;
+                will-change: transform, opacity;
+                animation: nameFly 2s ease-in-out forwards;
+            }
+
+            @keyframes nameFly {
+                0% {
+                    transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(0.6);
+                    opacity: 0;
+                }
+                15% {
+                    transform: translate(calc(var(--sx) * 0.6), calc(var(--sy) * 0.6)) rotate(calc(var(--sr) * 0.6)) scale(1);
+                    opacity: 1;
+                }
+                80% {
+                    transform: translate(calc(var(--ex) * 0.8), calc(var(--ey) * 0.8)) rotate(calc(var(--er) * 0.7)) scale(1);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translate(var(--ex), var(--ey)) rotate(var(--er)) scale(0.6);
+                    opacity: 0;
+                }
+            }
+        </style>
+    </head>
+    <body>
+
+    <h1 class="hide-on-sad"> Welcome to Your Dad's Name Guessing Game</h1>
+
+    <div class="card hide-on-sad">
+        <form>
+            <label for="nameInput">Name</label>
+            <input id="nameInput" type="text">
+
+            <label for="ageInput">Age</label>
+            <input id="ageInput" type="text">
+
+            <label for="urmomInput">urmom's name</label>
+            <input id="urmomInput" type="text">
+        </form>
+    </div>
+
+    <div class="card hide-on-sad">
+        Now I will guess your Dad's name
+        <p id="prompt"> Click the button to reveal your dad's name!</p>
+        <button id="promptButton">Click Me!</button>
+    </div>
+
+    <p id="message"></p>
+
+    <div id="choices" class="hide-on-sad" hidden>
+        <p class="choices-prompt">Would you like to continue?</p>
+        <div class="button-row">
+            <button id="yesButton">Yes</button>
+            <button id="noButton">No</button>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        const prompts = [
+            "Your dad's name is John.",
+            "Your dad's name is Michael.",
+            "Your dad's name is Tanjiro Kamado.",
+            "Your dad's name is Harry.",
+            "Your dad's name is Mama mia!",
+            "Your dad's name is David."
+        ];
+
+        let previousPrompt = " ";
+        const promptEl = document.getElementById("prompt");
+        const promptButton = document.getElementById("promptButton");
+        const messageEl = document.getElementById("message");
+        const choicesEl = document.getElementById("choices");
+
+        promptButton.addEventListener("click", () => {
+            let newPrompt;
+            do {
+                newPrompt = prompts[Math.floor(Math.random() * prompts.length)];
+            } while (newPrompt === previousPrompt);
+            previousPrompt = newPrompt;
+            promptEl.textContent = newPrompt;
+
+            promptEl.classList.remove("bounce");
+            void promptEl.offsetWidth;
+            promptEl.classList.add("bounce");
+        });
+
+        let attempts = 0;
+        promptButton.addEventListener("click", () => {
+            attempts++;
+            if (attempts === 3) {
+                if (messageEl) messageEl.textContent = "Oh, looks like you don't have a dad...";
+                if (choicesEl) choicesEl.hidden = false;
+                promptButton.disabled = true;
+            }       
+        });
+    })();
+    </script>
+
+    <script>
+    (function () {
+        const yesButton = document.getElementById("yesButton");
+        const noButton = document.getElementById("noButton");
+        const message = document.getElementById("message");
+        let yesClicks = 0;
+
+        yesButton.addEventListener("click", () => {
+            yesClicks++;
+
+            yesButton.style.position = "fixed";
+            yesButton.style.left = Math.random() * 80 + "vw";
+            yesButton.style.top = Math.random() * 80 + "vh";
+
+            yesButton.classList.remove("teleported");
+            void yesButton.offsetWidth;
+            yesButton.classList.add("teleported");
+
+            if (yesClicks === 3) {
+                noButton.classList.add("giant");
+                noButton.style.position = "fixed";
+                noButton.style.inset = "0";
+                noButton.style.width = "100vw";
+                noButton.style.height = "100vh";
+                noButton.style.fontSize = "20vw";
+                noButton.style.zIndex = "20";
+
+                document.body.classList.add("shake");
+                setTimeout(() => document.body.classList.remove("shake"), 500);
+
+                yesButton.hidden = true;
+            }
+        });
+
+        noButton.addEventListener("click", () => {
+            yesButton.hidden = false;
+            document.body.classList.add("sad-bg");
+            document.body.classList.add("sad-state");
+            noButton.classList.remove("giant");
+            noButton.style.position = "";
+            noButton.style.inset = "";
+            noButton.style.width = "";
+            noButton.style.height = "";
+            noButton.style.fontSize = "";
+            noButton.style.zIndex = "";
+            noButton.style.filter = "";
+
+            yesButton.style.position = "";
+            yesButton.style.left = "";
+            yesButton.style.top = "";
+
+            message.textContent = "So you don't have a dad ;-; Whoops";
+            message.style.position = "fixed";
+            message.style.top = "50%";
+            message.style.left = "50%";
+            message.style.transform = "translate(-50%, -50%)";
+            message.style.width = "80%";
+            message.style.fontSize = "50px";
+            message.style.textAlign = "center";
+            message.style.zIndex = "60";
+
+            setTimeout(() => {
+                document.body.classList.add("blackout");
+            }, 2000);
+
+            setTimeout(() => {
+                document.getElementById("new-dad-header").style.display = "none";
+                const countdown = document.getElementById("countdown");
+                countdown.style.display = "block";
+                const tick = (n) => {
+                    countdown.textContent = n;
+                    countdown.classList.remove("pulse");
+                    void countdown.offsetWidth;
+                    countdown.classList.add("pulse");
+                };
+                tick(3);
+                setTimeout(() => tick(2), 1000);
+                setTimeout(() => tick(1), 2000);
+            }, 4000);
+
+            setTimeout(() => {
+                document.body.classList.remove("blackout");
+                document.body.classList.add("whiteout");
+                document.getElementById("countdown").style.display = "none";
+
+                const names = [
+                    "Jia Hao", "Wei Ming", "Chen Xi", "Hao Chen", "Yu Han", "Jun Jie",
+                    "Jing Wei", "Han Yu", "Qing Shan", "Cheng Lei", "Hao Ran", "Jian Wei",
+                    "Bo Yang", "Zi Han", "Kai Xin", "Yong Cheng", "Sheng Li", "Tao Lin",
+                    "Peng Yu", "Wen Jun", "Zhi Yuan", "Tian Yu", "Jian Jun", "Bao Yu", "Hao Ming",
+                    "Kanin", "Oliver", "Liam", "Ethan", "Noah", "Aiden", "Lucas", "Mason",
+                    "Logan", "James", "Benjamin", "Henry", "Alexander", "Daniel", "Matthew",
+                    "Samuel", "David", "Joseph", "Carter", "Owen", "Wyatt", "John", "Jack",
+                    "Luke", "Andrew", "Ryan"
+                ];
+
+                const colors = ["#ffeb3b", "#ff5252", "#4fc3f7", "#81c784", "#ba68c8", "#ff8a65", "#fff176", "#a1887f"];
+                const storm = document.getElementById("name-storm");
+                let active = 0;
+                let idx = 0;
+                const startTime = Date.now();
+                const DURATION = 6000;
+                const SPAWN_INTERVAL = 300;
+                const MAX_CONCURRENT = 10;
+
+                let audioCtx = null;
+                const playPopSound = () => {
+                    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const ctx = audioCtx;
+                    const now = ctx.currentTime;
+
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.35, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+
+                    const bufferSize = ctx.sampleRate * 0.15;
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+                    }
+                    const noise = ctx.createBufferSource();
+                    const noiseGain = ctx.createGain();
+                    noise.buffer = buffer;
+                    noiseGain.gain.setValueAtTime(0.25, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+                    noise.connect(noiseGain).connect(ctx.destination);
+                    noise.start(now);
+                    noise.stop(now + 0.16);
+                };
+
+                const firePartyPopper = () => {
+                    if (typeof confetti !== "function") return;
+                    const colors = ["#ffeb3b", "#ff5252", "#4fc3f7", "#81c784", "#ba68c8", "#ff8a65"];
+                    const angles = [
+                        { angle: 60,  origin: { x: 0.15, y: 0.9  } },
+                        { angle: 90,  origin: { x: 0.5,  y: 0.95 } },
+                        { angle: 120, origin: { x: 0.85, y: 0.9  } },
+                        { angle: 45,  origin: { x: 0.3,  y: 0.85 } },
+                        { angle: 135, origin: { x: 0.7,  y: 0.85 } },
+                    ];
+                    for (let i = 0; i < 10; i++) {
+                        const cfg = angles[i % angles.length];
+                        setTimeout(() => confetti({
+                            particleCount: 40,
+                            spread: 90,
+                            ticks: 80,
+                            gravity: 0.85,
+                            decay: 0.93,
+                            startVelocity: 35,
+                            colors: colors,
+                            angle: cfg.angle,
+                            origin: cfg.origin
+                        }), i * 200);
+                    }
+                };
+
+                const pickPos = (edge, vw, vh) => {
+                    const offset = 200;
+                    if (edge === 0) return [Math.random() * vw, -offset];
+                    if (edge === 1) return [vw + offset, Math.random() * vh];
+                    if (edge === 2) return [Math.random() * vw, vh + offset];
+                    return [-offset, Math.random() * vh];
+                };
+
+                const spawn = () => {
+                    if (Date.now() - startTime >= DURATION) return;
+                    if (active >= MAX_CONCURRENT) return;
+
+                    const name = names[idx % names.length];
+                    idx++;
+                    const btn = document.createElement("button");
+                    btn.className = "flying-name";
+                    btn.textContent = name;
+
+                    const vw = window.innerWidth;
+                    const vh = window.innerHeight;
+                    const fromEdge = Math.floor(Math.random() * 4);
+                    const toEdge = (fromEdge + 1 + Math.floor(Math.random() * 3)) % 4;
+                    const [sx, sy] = pickPos(fromEdge, vw, vh);
+                    const [ex, ey] = pickPos(toEdge, vw, vh);
+
+                    btn.style.setProperty("--sx", sx + "px");
+                    btn.style.setProperty("--sy", sy + "px");
+                    btn.style.setProperty("--ex", ex + "px");
+                    btn.style.setProperty("--ey", ey + "px");
+                    btn.style.setProperty("--sr", (Math.random() * 60 - 30) + "deg");
+                    btn.style.setProperty("--er", (Math.random() * 60 - 30) + "deg");
+                    btn.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    btn.style.fontSize = (1 + Math.random() * 1.5) + "rem";
+
+                    storm.appendChild(btn);
+                    active++;
+
+                    btn.addEventListener("click", () => {
+                        clearInterval(interval);
+                        document.querySelectorAll(".flying-name").forEach(el => {
+                            if (el !== btn) el.remove();
+                        });
+
+                        playPopSound();
+                        firePartyPopper();
+                        document.body.classList.add("earthquake");
+                        setTimeout(() => document.body.classList.remove("earthquake"), 1000);
+
+                        const rect = btn.getBoundingClientRect();
+                        btn.style.animation = "none";
+                        btn.style.position = "fixed";
+                        btn.style.top = rect.top + "px";
+                        btn.style.left = rect.left + "px";
+                        btn.style.width = rect.width + "px";
+                        btn.style.height = rect.height + "px";
+                        btn.style.transform = "translate(0, 0) rotate(0) scale(1)";
+                        btn.style.transition = "none";
+
+                        void btn.offsetWidth;
+
+                        btn.style.transition = "all 0.6s cubic-bezier(0.2, 0.8, 0.4, 1)";
+                        btn.style.top = "50%";
+                        btn.style.left = "50%";
+                        btn.style.width = "75vw";
+                        btn.style.height = "75vh";
+                        btn.style.fontSize = "6rem";
+                        btn.style.transform = "translate(-50%, -50%)";
+                        btn.style.display = "flex";
+                        btn.style.alignItems = "center";
+                        btn.style.justifyContent = "center";
+                        btn.style.cursor = "default";
+                    }, { once: true });
+
+                    btn.addEventListener("animationend", () => {
+                        btn.remove();
+                        active--;
+                    }, { once: true });
+                };
+
+                const interval = setInterval(() => {
+                    if (Date.now() - startTime >= DURATION) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    spawn();
+                }, SPAWN_INTERVAL);
+            }, 7000);
+        });
+    })();
+    </script>
+
+    <h2 id="new-dad-header">It's time to choose a new dad</h2>
+    <div id="countdown"></div>
+    <div id="name-storm"></div>
+
+    </body>
+</html>
